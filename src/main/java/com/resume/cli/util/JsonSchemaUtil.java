@@ -101,6 +101,9 @@ public class JsonSchemaUtil {
             if (dto.getExperience() == null) {
                 dto.setExperience(new java.util.ArrayList<>());
             }
+            if (dto.getProjects() == null) {
+                dto.setProjects(new java.util.ArrayList<>());
+            }
             if (dto.getSkills() == null) {
                 dto.setSkills(new java.util.ArrayList<>());
             }
@@ -108,6 +111,18 @@ public class JsonSchemaUtil {
         if (bean instanceof com.resume.cli.dto.ScoreResultDTO score) {
             if (score.getInterviewQuestions() == null) {
                 score.setInterviewQuestions(new java.util.ArrayList<>());
+            }
+            if (score.getMatchedSkills() == null) {
+                score.setMatchedSkills(new java.util.ArrayList<>());
+            }
+            if (score.getMissingSkills() == null) {
+                score.setMissingSkills(new java.util.ArrayList<>());
+            }
+            if (score.getEvidence() == null) {
+                score.setEvidence(new java.util.ArrayList<>());
+            }
+            if (score.getSchemaVersion() == null || score.getSchemaVersion().isBlank()) {
+                score.setSchemaVersion("2.0");
             }
         }
     }

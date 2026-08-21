@@ -16,6 +16,8 @@ public final class ExtractPrompt {
               "phone": "string",
               "email": "string",
               "city": "string",
+              "summary": "string",
+              "years_of_experience": 0.0,
               "education": [
                 {
                   "school": "string",
@@ -33,13 +35,22 @@ public final class ExtractPrompt {
                   "description": "string"
                 }
               ],
+              "projects": [
+                {
+                  "name": "string",
+                  "role": "string",
+                  "description": "string",
+                  "tech_stack": ["string"]
+                }
+              ],
               "skills": ["string"]
             }
             规则：
-            1. 缺失字段用空字符串或空数组；
+            1. 缺失字段用空字符串、0 或空数组；
             2. skills 去重并尽量标准化；
-            3. experience 按时间倒序，尽量保留与岗位相关的项目描述；
-            4. 只输出合法 JSON。
+            3. experience / projects 按时间倒序；
+            4. years_of_experience 尽量根据经历推算；
+            5. 只输出合法 JSON。
             """;
 
     public static String user(String cleanedText) {

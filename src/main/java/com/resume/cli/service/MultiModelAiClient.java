@@ -28,12 +28,14 @@ public class MultiModelAiClient {
 
     private final AiModelConfig config;
     private final LogUtil logUtil;
+    private final MetricsService metricsService;
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient httpClient;
 
-    public MultiModelAiClient(AiModelConfig config, LogUtil logUtil) {
+    public MultiModelAiClient(AiModelConfig config, LogUtil logUtil, MetricsService metricsService) {
         this.config = config;
         this.logUtil = logUtil;
+        this.metricsService = metricsService;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
@@ -148,6 +150,7 @@ public class MultiModelAiClient {
         Integer completionTokens = root.path("usage").path("completion_tokens").isMissingNode()
                 ? null : root.path("usage").path("completion_tokens").asInt();
         logUtil.aiCall(modelName + "/" + model, purpose, cost, promptTokens, completionTokens, retry);
+        metricsService.recordAiCall(modelName + "/" + model, purpose, cost, promptTokens, completionTokens, true);
         return new AiResponse(modelName, model, content, promptTokens, completionTokens, cost);
     }
 

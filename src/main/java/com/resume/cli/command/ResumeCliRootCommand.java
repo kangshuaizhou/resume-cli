@@ -9,19 +9,21 @@ import picocli.CommandLine.Command;
 @Component
 @Command(
         name = "resume-cli",
-        description = "AI 简历解析工具：解析(parse) / 抽取(extract) / 打分(score)",
+        description = "AI 简历解析工具：parse / extract / score / rank / stats",
         mixinStandardHelpOptions = true,
-        version = "resume-cli 1.0.0",
+        version = "resume-cli 2.0.0",
         subcommands = {
                 ParseCommand.class,
                 ExtractCommand.class,
-                ScoreCommand.class
+                ScoreCommand.class,
+                RankCommand.class,
+                StatsCommand.class
         }
 )
 public class ResumeCliRootCommand implements Runnable {
 
     @Override
     public void run() {
-        System.out.println("请指定子命令: 解析(parse) | 抽取(extract) | 打分(score)，使用 --help 查看帮助。");
+        System.out.println("请指定子命令: parse | extract | score | rank | stats，使用 --help 查看帮助。");
     }
 }

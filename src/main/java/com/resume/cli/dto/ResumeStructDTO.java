@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 简历结构化抽取结果，严格对应 JSON Schema。
+ * 简历结构化抽取结果（v2：增加摘要/项目/年限）。
  */
 @Data
 @Builder
@@ -29,6 +29,12 @@ public class ResumeStructDTO {
 
     private String city;
 
+    /** 一句话职业摘要 */
+    private String summary;
+
+    /** 推算或声明的工作年限 */
+    private Double yearsOfExperience;
+
     @Valid
     @NotNull
     @Builder.Default
@@ -38,6 +44,11 @@ public class ResumeStructDTO {
     @NotNull
     @Builder.Default
     private List<ExperienceItem> experience = new ArrayList<>();
+
+    @Valid
+    @NotNull
+    @Builder.Default
+    private List<ProjectItem> projects = new ArrayList<>();
 
     @NotNull
     @Builder.Default
@@ -64,5 +75,16 @@ public class ResumeStructDTO {
         private String startTime;
         private String endTime;
         private String description;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ProjectItem {
+        private String name;
+        private String role;
+        private String description;
+        private List<String> techStack;
     }
 }

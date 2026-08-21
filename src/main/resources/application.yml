@@ -44,6 +44,10 @@ resume:
     timeout-seconds: 180
     http-retries: 2
     http-retry-base-ms: 800
+  score:
+    llm-blend-alpha: 0.65
+    inject-heuristic-hints: true
+    blend-overall: true
   rag:
     enabled: true
     index-path: ./data/vector-cache

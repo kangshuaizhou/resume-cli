@@ -3,6 +3,8 @@
   "phone": "13800000000",
   "email": "zhangsan@example.com",
   "city": "杭州",
+  "summary": "全栈/Java 后端工程师，关注大模型应用与工程化 CLI。",
+  "years_of_experience": 4.0,
   "education": [
     {
       "school": "浙江大学",
@@ -27,6 +29,14 @@
       "description": "参与全栈业务开发，熟悉 MySQL、Redis、Docker。"
     }
   ],
+  "projects": [
+    {
+      "name": "resume-cli",
+      "role": "负责人",
+      "description": "PDF 解析 + 多模型抽取 + JD 混合打分命令行工具",
+      "tech_stack": ["Java", "Spring Boot", "Picocli", "PDFBox"]
+    }
+  ],
   "skills": [
     "Java",
     "Spring Boot",
@@ -34,6 +44,8 @@
     "MySQL",
     "Redis",
     "Docker",
-    "大模型 API"
+    "大模型 API",
+    "OCR",
+    "RAG"
   ]
 }

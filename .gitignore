@@ -7,10 +7,14 @@ target/
 .settings/
 data/vector-cache/*
 !data/vector-cache/.gitkeep
+data/metrics/*
+!data/metrics/.gitkeep
 *.log
 .DS_Store
 examples/result.json
 examples/score.json
+examples/*.html
+examples/*.md
 
 # å¯†é’¥ä¸æœ¬åœ°é…ç½®ï¼ˆåˆ‡å‹¿æäº¤ï¼‰
 .env
@@ -23,3 +27,7 @@ local-keys.ps1
 .vscode/
 *.swp
 Thumbs.db
+
+# ¸öÈËÒşË½¼òÀú£¬ÎğÌá½»
+examples/sz*.pdf
+examples/*¸öÈË*.pdf
