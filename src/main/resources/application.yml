@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: resume-cli
+  main:
+    web-application-type: none
+    banner-mode: off
+    log-startup-info: false
+
+# AI 多模型配置（OpenAI 兼容：OpenAI / DeepSeek / 通义 / 智谱GLM）
+resume:
+  ai:
+    # 主模型：openai | deepseek | qwen | glm
+    primary: ${RESUME_AI_PRIMARY:glm}
+    failover:
+      - glm
+      - deepseek
+      - qwen
+      - openai
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      base-url: https://api.openai.com/v1
+      chat-model: gpt-4o-mini
+      vision-model: gpt-4o
+      embedding-model: text-embedding-3-small
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: https://api.deepseek.com/v1
+      chat-model: deepseek-chat
+      vision-model: deepseek-chat
+      embedding-model: deepseek-chat
+    qwen:
+      api-key: ${DASHSCOPE_API_KEY:}
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      chat-model: qwen-plus
+      vision-model: qwen-vl-plus
+      embedding-model: text-embedding-v3
+    glm:
+      api-key: ${ZHIPU_API_KEY:}
+      base-url: https://open.bigmodel.cn/api/paas/v4
+      chat-model: ${GLM_CHAT_MODEL:glm-4.7}
+      vision-model: ${GLM_VISION_MODEL:glm-4v-plus}
+      embedding-model: embedding-3
+    json-repair-retries: 2
+    timeout-seconds: 180
+    http-retries: 2
+    http-retry-base-ms: 800
+  rag:
+    enabled: true
+    index-path: ./data/vector-cache
+    similarity-threshold: 0.98
+    ttl-hours: 72
+    max-entries: 200
+    # false=落盘脱敏手机号/邮箱
+    store-pii: false
+  ocr:
+    enabled: true
+    empty-text-threshold: 20
+    language: chi_sim+eng
+  mock:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.resume.cli: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+    org.apache.fontbox: ERROR
+    org.apache.pdfbox: ERROR
+  pattern:
+    console: "%d{HH:mm:ss} [%level] %logger{36} - %msg%n"

@@ -1,0 +1,39 @@
+{
+  "name": "张三",
+  "phone": "13800000000",
+  "email": "zhangsan@example.com",
+  "city": "杭州",
+  "education": [
+    {
+      "school": "浙江大学",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "graduation_time": "2020-06"
+    }
+  ],
+  "experience": [
+    {
+      "company": "示例科技有限公司",
+      "title": "后端工程师",
+      "start_time": "2021-07",
+      "end_time": "至今",
+      "description": "负责 Spring Boot 微服务与内部效率工具；对接大模型 API 完成简历解析与评分流水线。"
+    },
+    {
+      "company": "某互联网公司",
+      "title": "初级开发工程师",
+      "start_time": "2020-07",
+      "end_time": "2021-06",
+      "description": "参与全栈业务开发，熟悉 MySQL、Redis、Docker。"
+    }
+  ],
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "Spring Cloud",
+    "MySQL",
+    "Redis",
+    "Docker",
+    "大模型 API"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "overall_score": 82,
+  "skill_score": 88,
+  "experience_score": 80,
+  "education_score": 75,
+  "skill_weight": 0.45,
+  "experience_weight": 0.35,
+  "education_weight": 0.20,
+  "comment": "候选人具备扎实的全栈/Java 后端基础，熟悉 Spring Boot 与云原生工具；对大模型应用有初步接触，但缺乏大规模 AI 业务落地经验，建议面试重点验证系统设计与 AI 工程实践。",
+  "interview_questions": [
+    "请介绍一个你主导的全栈或微服务项目，以及你在其中的关键决策。",
+    "你有哪些调用大模型 API 的实战经验？如何处理超时与格式错误？",
+    "如果让你设计简历解析流水线，如何做缓存与成本控制？"
+  ]
+}
