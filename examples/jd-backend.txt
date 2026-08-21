@@ -1,0 +1,12 @@
+岗位：Java 后端工程师
+
+职责：
+1. 负责高并发业务服务的设计与开发
+2. 维护 MySQL / Redis / Kafka 相关中间件稳定性
+3. 参与微服务治理与性能优化
+
+要求：
+1. 精通 Java17、Spring Boot、Spring Cloud
+2. 熟悉 MySQL、Redis，有分布式系统经验
+3. 了解 Docker、Kubernetes 优先
+4. 本科及以上学历，3年以上后端经验

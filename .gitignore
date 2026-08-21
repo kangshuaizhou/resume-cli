@@ -1,4 +1,4 @@
-# å¿½ç•¥æ„å»ºä¸æœ¬åœ°ç¼“å­˜
+# å¿½ç?¥æ??å»ºä¸?æ?¬å?°ç¼?å­?
 target/
 .idea/
 *.iml
@@ -13,10 +13,11 @@ data/metrics/*
 .DS_Store
 examples/result.json
 examples/score.json
+examples/anon.json
 examples/*.html
 examples/*.md
 
-# å¯†é’¥ä¸æœ¬åœ°é…ç½®ï¼ˆåˆ‡å‹¿æäº¤ï¼‰
+# å¯?é?¥ä¸?æ?¬å?°é?ç½®ï¼?å??å?¿æäº¤ï¼?
 .env
 .env.local
 *.pem

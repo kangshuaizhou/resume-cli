@@ -1,5 +1,6 @@
 package com.resume.cli.util;
 
+import com.resume.cli.dto.CompareResultDTO;
 import com.resume.cli.dto.RankResultDTO;
 import com.resume.cli.dto.ResumeStructDTO;
 import com.resume.cli.dto.ScoreResultDTO;
@@ -52,6 +53,37 @@ public final class OutputSupport {
             case "md" -> toMarkdownRank(rank);
             default -> json.toPrettyJson(rank);
         };
+    }
+
+    public static String renderCompare(String format,
+                                       JsonSchemaUtil json,
+                                       HtmlReportService html,
+                                       CompareResultDTO compare) {
+        return switch (format) {
+            case "html" -> html.renderCompare(compare);
+            case "md" -> toMarkdownCompare(compare);
+            default -> json.toPrettyJson(compare);
+        };
+    }
+
+    public static String toMarkdownCompare(CompareResultDTO compare) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("# 多 JD 雷达对比\n\n");
+        sb.append("- 候选人: ").append(compare.getCandidateName()).append('\n');
+        sb.append("- 推荐岗位: **").append(compare.getRecommendedJd())
+                .append("**（").append(compare.getRecommendedScore()).append("）\n\n");
+        sb.append("| JD | 总分 | 技能 | 经验 | 学历 | 置信度 |\n|---|---|---|---|---|---|\n");
+        for (var item : compare.getItems()) {
+            var s = item.getScore();
+            sb.append("| ").append(item.getJdTitle())
+                    .append(" | ").append(s.getOverallScore())
+                    .append(" | ").append(s.getSkillScore())
+                    .append(" | ").append(s.getExperienceScore())
+                    .append(" | ").append(s.getEducationScore())
+                    .append(" | ").append(s.getConfidence())
+                    .append(" |\n");
+        }
+        return sb.toString();
     }
 
     public static String toMarkdownScore(ResumeStructDTO resume, ScoreResultDTO score) {

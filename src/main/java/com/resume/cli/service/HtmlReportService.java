@@ -1,5 +1,6 @@
 package com.resume.cli.service;
 
+import com.resume.cli.dto.CompareResultDTO;
 import com.resume.cli.dto.RankResultDTO;
 import com.resume.cli.dto.ResumeStructDTO;
 import com.resume.cli.dto.ScoreResultDTO;
@@ -10,10 +11,16 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * 生成自包含 HTML 报告（score / rank），便于演示与转发。
+ * 生成自包含 HTML 报告（score / rank / compare），便于演示与转发。
  */
 @Service
 public class HtmlReportService {
+
+    private final RadarChartService radarChartService;
+
+    public HtmlReportService(RadarChartService radarChartService) {
+        this.radarChartService = radarChartService;
+    }
 
     public String renderScore(String pdfPath, String jdPath, ResumeStructDTO resume, ScoreResultDTO score) {
         String title = escape(resume.getName() == null ? "候选人" : resume.getName()) + " · JD 匹配报告";
@@ -60,6 +67,37 @@ public class HtmlReportService {
                     .append("</tr>");
         }
         body.append("</tbody></table></section>");
+        return wrap(title, body.toString());
+    }
+
+    public String renderCompare(CompareResultDTO compare) {
+        String title = escape(compare.getCandidateName() == null ? "候选人" : compare.getCandidateName())
+                + " · 多 JD 雷达对比";
+        StringBuilder body = new StringBuilder();
+        body.append("<section><h2>推荐</h2><p>最匹配岗位：<strong>")
+                .append(escape(compare.getRecommendedJd()))
+                .append("</strong>（总分 ")
+                .append(compare.getRecommendedScore())
+                .append("）</p></section>");
+        body.append("<section class=\"radar\">").append(radarChartService.renderSvg(compare)).append("</section>");
+        body.append("<section><h2>分项对比</h2><table><thead><tr>")
+                .append("<th>JD</th><th>总分</th><th>技能</th><th>经验</th><th>学历</th><th>置信度</th><th>缺失技能</th>")
+                .append("</tr></thead><tbody>");
+        for (CompareResultDTO.JdScoreItem item : nz(compare.getItems())) {
+            ScoreResultDTO s = item.getScore();
+            body.append("<tr>")
+                    .append("<td>").append(escape(item.getJdTitle())).append("</td>")
+                    .append("<td><strong>").append(s.getOverallScore()).append("</strong></td>")
+                    .append("<td>").append(s.getSkillScore()).append("</td>")
+                    .append("<td>").append(s.getExperienceScore()).append("</td>")
+                    .append("<td>").append(s.getEducationScore()).append("</td>")
+                    .append("<td>").append(s.getConfidence() == null ? "-" : s.getConfidence()).append("</td>")
+                    .append("<td>").append(escape(String.join(", ", nz(s.getMissingSkills())))).append("</td>")
+                    .append("</tr>");
+        }
+        body.append("</tbody></table></section>");
+        body.append("<section><h2>元数据</h2><ul><li>简历: ")
+                .append(escape(compare.getResumePath())).append("</li></ul></section>");
         return wrap(title, body.toString());
     }
 
@@ -133,6 +171,7 @@ public class HtmlReportService {
                     th { color:#57534e; font-weight:600; }
                     blockquote { margin:6px 0 0; padding:8px 12px; background:#fafaf9; border-left:3px solid var(--accent); color:#44403c; }
                     .tag { display:inline-block; background:#ccfbf1; color:#115e59; border-radius:999px; padding:2px 8px; font-size:12px; margin-right:6px; }
+                    .radar { display:flex; justify-content:center; margin:12px 0 8px; }
                     @media (max-width:720px){ .kpis{grid-template-columns:repeat(2,1fr);} main{margin:16px; padding:18px;} }
                   </style>
                 </head>

@@ -1,7 +1,7 @@
 APP=resume-cli
 JAR=target/$(APP).jar
 
-.PHONY: build test run help mock-parse mock-extract mock-score mock-rank docker-build docker-run clean
+.PHONY: build test run help mock-parse mock-extract mock-score mock-rank mock-compare mock-anon docker-build docker-run clean
 
 build:
 	mvn -DskipTests package
@@ -27,11 +27,17 @@ mock-score: build
 mock-rank: build
 	java -jar $(JAR) rank ./examples --jd ./examples/jd.txt --mock --format html --output ./examples/rank.html
 
+mock-compare: build
+	java -jar $(JAR) compare ./examples/sample.pdf --jd ./examples/jd.txt --jd ./examples/jd-backend.txt --mock -f html -o ./examples/compare.html
+
+mock-anon: build
+	java -jar $(JAR) anonymize ./examples/sample.pdf --mock -o ./examples/anon.json
+
 docker-build:
-	docker build -t $(APP):2.0.0 .
+	docker build -t $(APP):2.1.0 .
 
 docker-run:
-	docker run --rm -e OPENAI_API_KEY=$(OPENAI_API_KEY) $(APP):2.0.0 --help
+	docker run --rm -e OPENAI_API_KEY=$(OPENAI_API_KEY) $(APP):2.1.0 --help
 
 clean:
 	mvn clean
