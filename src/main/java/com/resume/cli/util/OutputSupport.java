@@ -138,7 +138,7 @@ public final class OutputSupport {
 
     public static void printTerminalRank(RankResultDTO rank) {
         System.out.println();
-        System.out.printf("批量排名（%d 人） vs %s%n", rank.getCandidateCount(), rank.getJdPath());
+        System.out.printf("批量排名 / Rankings（%d 人） vs %s%n", rank.getCandidateCount(), rank.getJdPath());
         System.out.println("--------------------------------------------------------------------------");
         System.out.printf("%-4s %-10s %6s %6s %6s %6s  %s%n", "#", "姓名", "总分", "技能", "经验", "学历", "文件");
         System.out.println("--------------------------------------------------------------------------");
