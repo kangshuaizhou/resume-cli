@@ -1,7 +1,7 @@
 APP=resume-cli
 JAR=target/$(APP).jar
 
-.PHONY: build test run help mock-parse mock-extract mock-score mock-rank mock-compare mock-anon docker-build docker-run clean
+.PHONY: build test run help desktop mock-parse mock-extract mock-score mock-rank mock-compare mock-anon docker-build docker-run clean
 
 build:
 	mvn -DskipTests package
@@ -11,6 +11,9 @@ test:
 
 run: build
 	java -jar $(JAR) $(ARGS)
+
+desktop: build
+	java -Dloader.main=com.resume.cli.desktop.ResumeDesktopMain -jar $(JAR)
 
 help: build
 	java -jar $(JAR) --help

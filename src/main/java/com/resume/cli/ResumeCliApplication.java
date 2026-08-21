@@ -49,6 +49,10 @@ public class ResumeCliApplication implements CommandLineRunner, ExitCodeGenerato
 
     @Override
     public void run(String... args) {
+        // 桌面模式：只启动 Spring 容器，不执行 Picocli
+        if ("desktop".equalsIgnoreCase(System.getProperty("resume.ui"))) {
+            return;
+        }
         try {
             exitCode = new CommandLine(rootCommand, factory)
                     .setExecutionExceptionHandler((ex, commandLine, parseResult) ->
