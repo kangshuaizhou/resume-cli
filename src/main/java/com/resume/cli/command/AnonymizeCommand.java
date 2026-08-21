@@ -16,24 +16,30 @@ import picocli.CommandLine.Parameters;
 import java.util.concurrent.Callable;
 
 /**
- * 简历去标识化导出：保留技能信号，移除可识别 PII。
+ * Anonymize resume export.
  */
 @Component
 @Command(
         name = "anonymize",
         aliases = {"脱敏", "去标识"},
-        description = "抽取简历并去标识化导出（姓名/电话/邮箱/公司/学校别名）",
-        mixinStandardHelpOptions = true
+        header = "Anonymize resume export / 简历去标识化导出",
+        description = {
+                "Export anonymized JSON: mask PII, alias companies/schools, keep skills.",
+                "抽取后脱敏导出：姓名/电话/邮箱/公司/学校别名，保留技能信号。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class AnonymizeCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PDF", description = "简历 PDF 路径")
+    @Parameters(index = "0", paramLabel = "PDF",
+            description = "Resume PDF path / 简历 PDF 路径")
     private String pdfPath;
 
-    @Option(names = {"--keep-city"}, description = "保留原始城市字段（默认会泛化）")
+    @Option(names = {"--keep-city", "--保留城市"},
+            description = "Keep original city field / 保留原始城市字段")
     private boolean keepCity;
 
     private final ResumePipelineService pipelineService;
@@ -69,8 +75,8 @@ public class AnonymizeCommand implements Callable<Integer> {
         String json = jsonSchemaUtil.toPrettyJson(anon);
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), json);
-            System.out.println("已写入: " + globalOption.getOutput());
-            System.out.println("候选人代号: " + anon.getName());
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
+            System.out.println("Candidate ID / 候选人代号: " + anon.getName());
         } else {
             System.out.println(json);
         }

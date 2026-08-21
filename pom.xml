@@ -19,6 +19,8 @@
 
     <properties>
         <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <picocli.version>4.7.6</picocli.version>
         <pdfbox.version>3.0.2</pdfbox.version>
         <tess4j.version>5.11.0</tess4j.version>

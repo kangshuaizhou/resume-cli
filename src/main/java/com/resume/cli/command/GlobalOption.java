@@ -3,27 +3,34 @@ package com.resume.cli.command;
 import picocli.CommandLine;
 
 /**
- * 全局参数 mixin：--mock / --output / --format。
+ * Global options mixin (bilingual).
  */
 public class GlobalOption {
 
     @CommandLine.Option(
             names = {"--mock", "--模拟"},
-            description = "离线 Mock 模式：不调用 AI API，使用本地预置样例数据"
+            description = "Offline mock mode (no AI API) / 离线演示模式（不调用 AI）"
     )
     private boolean mock;
 
     @CommandLine.Option(
             names = {"--output", "-o", "--输出"},
-            description = "将结果输出到指定文件（文本/JSON/HTML/Markdown）"
+            description = "Write result to file / 将结果写入文件"
     )
     private String output;
 
     @CommandLine.Option(
             names = {"--format", "-f", "--格式"},
-            description = "输出格式: json（默认）| html | md；也可由输出文件后缀推断"
+            description = "Output format / 输出格式: json | html | md"
     )
     private String format;
+
+    @CommandLine.Option(
+            names = {"-h", "--help", "--帮助"},
+            usageHelp = true,
+            description = "Show help / 显示帮助信息"
+    )
+    private boolean helpRequested;
 
     public boolean isMock() {
         return mock;

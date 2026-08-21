@@ -23,24 +23,30 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
- * 批量简历排名：对文件夹内多份 PDF 相对同一 JD 打分并排序。
+ * Rank multiple resumes against one JD.
  */
 @Component
 @Command(
         name = "rank",
         aliases = {"排名", "批量"},
-        description = "批量评分并排序（文件夹多份简历 vs 同一 JD），支持 JSON/HTML/Markdown",
-        mixinStandardHelpOptions = true
+        header = "Rank resumes against one JD / 批量简历排名",
+        description = {
+                "Score and rank resumes in a folder against one JD; JSON/HTML/Markdown output.",
+                "对文件夹内多份 PDF 相对同一 JD 打分并排序；支持 JSON/HTML/Markdown。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class RankCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PATH", description = "简历 PDF 或包含多份 PDF 的文件夹")
+    @Parameters(index = "0", paramLabel = "PATH",
+            description = "Resume PDF or folder / 简历 PDF 或文件夹")
     private String path;
 
-    @Option(names = {"--jd", "--岗位"}, required = true, description = "岗位 JD 文本文件路径")
+    @Option(names = {"--jd", "--岗位"}, required = true,
+            description = "Job description file / 岗位 JD 文本文件")
     private String jdPath;
 
     private final ResumePipelineService pipelineService;
@@ -100,9 +106,7 @@ public class RankCommand implements Callable<Integer> {
         String out = OutputSupport.renderRank(format, jsonSchemaUtil, htmlReportService, result);
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), out);
-            System.out.println("已写入: " + globalOption.getOutput());
-        } else if (!"json".equals(format)) {
-            System.out.println(out);
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
         } else {
             System.out.println(out);
         }

@@ -17,21 +17,26 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
- * AI 结构化信息抽取命令。
+ * Extract structured resume JSON.
  */
 @Component
 @Command(
         name = "extract",
         aliases = {"抽取"},
-        description = "AI 结构化抽取简历信息（清洗 → 抽取，含经历/项目），支持文件夹批量",
-        mixinStandardHelpOptions = true
+        header = "Extract structured resume JSON / 结构化抽取简历信息",
+        description = {
+                "Clean text then extract name/phone/education/experience/skills with JSON validation.",
+                "清洗后抽取姓名/电话/教育/经历/项目/技能等字段，并做 JSON 校验。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class ExtractCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PATH", description = "PDF 文件路径或文件夹")
+    @Parameters(index = "0", paramLabel = "PATH",
+            description = "PDF file or folder / PDF 文件或文件夹")
     private String path;
 
     private final ResumePipelineService pipelineService;
@@ -69,7 +74,7 @@ public class ExtractCommand implements Callable<Integer> {
 
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), json);
-            System.out.println("已写入: " + globalOption.getOutput());
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
         } else {
             System.out.println(json);
         }

@@ -17,24 +17,30 @@ import picocli.CommandLine.Parameters;
 import java.util.concurrent.Callable;
 
 /**
- * JD 匹配评分命令（混合启发式 + LLM）。
+ * Score resume against JD.
  */
 @Component
 @Command(
         name = "score",
         aliases = {"打分", "评分"},
-        description = "根据 JD 对简历进行混合匹配评分（启发式 + AI），支持 JSON/HTML/Markdown",
-        mixinStandardHelpOptions = true
+        header = "Score resume against JD / JD 匹配评分",
+        description = {
+                "Hybrid heuristic + AI scoring with scores, comments, interview questions and evidence.",
+                "混合启发式 + AI 打分，输出分数、评语、面试题与证据链；支持 JSON/HTML/Markdown。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class ScoreCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PDF", description = "简历 PDF 路径")
+    @Parameters(index = "0", paramLabel = "PDF",
+            description = "Resume PDF path / 简历 PDF 路径")
     private String pdfPath;
 
-    @Option(names = {"--jd", "--岗位"}, required = true, description = "岗位 JD 文本文件路径")
+    @Option(names = {"--jd", "--岗位"}, required = true,
+            description = "Job description file / 岗位 JD 文本文件")
     private String jdPath;
 
     private final ResumePipelineService pipelineService;
@@ -66,7 +72,7 @@ public class ScoreCommand implements Callable<Integer> {
         String out = OutputSupport.renderScore(format, jsonSchemaUtil, htmlReportService, pdfPath, jdPath, resume, score);
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), out);
-            System.out.println("已写入: " + globalOption.getOutput());
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
         } else {
             System.out.println(out);
         }

@@ -14,21 +14,26 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
- * 简历文本解析命令：支持单文件与文件夹批量解析。
+ * Parse PDF resume text.
  */
 @Component
 @Command(
         name = "parse",
         aliases = {"解析"},
-        description = "解析 PDF 简历文本（支持扫描件 OCR / 多模态识别，支持文件夹批量）",
-        mixinStandardHelpOptions = true
+        header = "Parse PDF resume text / 解析 PDF 简历文本",
+        description = {
+                "Extract text from a local PDF (OCR/vision fallback); supports folder batch.",
+                "读取本地 PDF 并提取文本；扫描件可 OCR/多模态；支持文件夹批量。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class ParseCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PATH", description = "PDF 文件路径或包含 PDF 的文件夹")
+    @Parameters(index = "0", paramLabel = "PATH",
+            description = "PDF file or folder / PDF 文件或文件夹")
     private String path;
 
     private final PdfParseService pdfParseService;
@@ -74,7 +79,7 @@ public class ParseCommand implements Callable<Integer> {
         String result = all.toString().trim();
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), result);
-            System.out.println("已写入: " + globalOption.getOutput());
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
         } else {
             System.out.println(result);
         }

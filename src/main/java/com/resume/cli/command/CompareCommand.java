@@ -23,25 +23,30 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
- * 同一简历对比多个 JD，输出雷达图报告。
+ * Compare one resume against multiple JDs.
  */
 @Component
 @Command(
         name = "compare",
         aliases = {"对比", "雷达"},
-        description = "同一简历 vs 多个 JD，生成雷达图对比（JSON/HTML/Markdown）",
-        mixinStandardHelpOptions = true
+        header = "Compare resume vs multiple JDs / 多 JD 雷达对比",
+        description = {
+                "Compare one resume with multiple JDs and generate a radar chart report.",
+                "同一简历对比多个岗位，生成雷达图报告（JSON/HTML/Markdown）。"
+        },
+        mixinStandardHelpOptions = false
 )
 public class CompareCommand implements Callable<Integer> {
 
     @Mixin
     private GlobalOption globalOption;
 
-    @Parameters(index = "0", paramLabel = "PDF", description = "简历 PDF 路径")
+    @Parameters(index = "0", paramLabel = "PDF",
+            description = "Resume PDF path / 简历 PDF 路径")
     private String pdfPath;
 
     @Option(names = {"--jd", "--岗位"}, required = true, arity = "1..*",
-            description = "一个或多个 JD 文本文件路径")
+            description = "One or more JD files / 一个或多个 JD 文件")
     private List<String> jdPaths;
 
     private final ResumePipelineService pipelineService;
@@ -94,7 +99,8 @@ public class CompareCommand implements Callable<Integer> {
                 .recommendedScore(best.getScore().getOverallScore())
                 .build();
 
-        System.out.printf("推荐岗位: %s（总分 %d）%n", result.getRecommendedJd(), result.getRecommendedScore());
+        System.out.printf("Recommended / 推荐岗位: %s (score / 总分 %d)%n",
+                result.getRecommendedJd(), result.getRecommendedScore());
         for (CompareResultDTO.JdScoreItem item : items) {
             ScoreResultDTO s = item.getScore();
             System.out.printf("  - %-20s overall=%3d skill=%3d exp=%3d edu=%3d%n",
@@ -106,7 +112,7 @@ public class CompareCommand implements Callable<Integer> {
         String out = OutputSupport.renderCompare(format, jsonSchemaUtil, htmlReportService, result);
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), out);
-            System.out.println("已写入: " + globalOption.getOutput());
+            System.out.println("Written / 已写入: " + globalOption.getOutput());
         } else {
             System.out.println(out);
         }
@@ -133,6 +139,6 @@ public class CompareCommand implements Callable<Integer> {
 
     private static String truncate(String s, int n) {
         if (s == null) return "";
-        return s.length() <= n ? s : s.substring(0, n - 1) + "…";
+        return s.length() <= n ? s : s.substring(0, n - 1) + "...";
     }
 }
