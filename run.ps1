@@ -1,7 +1,7 @@
-# resume-cli 快速运行脚本
-# 用法:
-#   .\run.ps1                 # 中文交互菜单
-#   .\run.ps1 mock            # Mock 全流程
+﻿# resume-cli quick runner (UTF-8 with BOM)
+# Usage:
+#   .\run.ps1                 # interactive menu
+#   .\run.ps1 mock            # non-interactive mock demo
 #   .\run.ps1 parse|extract|score|help|build|test
 #   .\run.ps1 raw parse .\examples\sample.pdf --mock
 
@@ -38,7 +38,7 @@ function Load-DotEnv {
             Set-Item -Path ("Env:" + $name) -Value $value
         }
     }
-    Write-Host "[*] 已加载本地 .env（仅当前进程，不会写入代码）" -ForegroundColor DarkGray
+    Write-Host "[*] Loaded local .env (process only)" -ForegroundColor DarkGray
 }
 
 Load-DotEnv
@@ -54,10 +54,10 @@ function Ensure-Utf8 {
 
 function Ensure-Jar {
     if (-not (Test-Path -LiteralPath $Jar)) {
-        Write-Host "[*] 未找到程序包，正在自动打包..." -ForegroundColor Cyan
+        Write-Host "[*] JAR missing, packaging..." -ForegroundColor Cyan
         & mvn -DskipTests package
         if ($LASTEXITCODE -ne 0) {
-            throw "Maven 打包失败"
+            throw "Maven package failed"
         }
     }
 }
@@ -66,8 +66,7 @@ function Invoke-Cli {
     param([Parameter(Mandatory = $true)][string[]]$CliArgs)
     Ensure-Utf8
     Ensure-Jar
-    Write-Host ("[>] 执行: java -jar resume-cli.jar " + ($CliArgs -join " ")) -ForegroundColor DarkGray
-    # 不用管道，保证 AI 等待进度条能实时刷新
+    Write-Host ("[>] java -jar resume-cli.jar " + ($CliArgs -join " ")) -ForegroundColor DarkGray
     & java "-Dfile.encoding=UTF-8" -jar $Jar @CliArgs
     $script:LastCliExitCode = $LASTEXITCODE
     if ($null -eq $script:LastCliExitCode) {
@@ -83,25 +82,26 @@ function Ask-YesNo {
     if ([string]::IsNullOrWhiteSpace($ans)) {
         return $DefaultYes
     }
-    return ($ans -match "^[Yy是]")
+    return ($ans -match '^[Yy]')
 }
 
 function Show-Menu {
     Write-Host ""
-    Write-Host "======== AI 简历解析工具 ========" -ForegroundColor Green
-    Write-Host "  1) 全流程（选简历：解析+抽取+打分）"
-    Write-Host "  2) Mock 解析样例 PDF"
-    Write-Host "  3) Mock 结构化抽取 → examples/result.json"
-    Write-Host "  4) Mock JD 匹配打分 → examples/score.json"
-    Write-Host "  5) 解析 PDF（自动扫描目录）"
-    Write-Host "  6) 结构化抽取（自动扫描目录）"
-    Write-Host "  7) JD 匹配打分（自动扫描目录）"
-    Write-Host "  8) 查看 examples 目录下的 PDF"
-    Write-Host "  9) 查看命令帮助"
-    Write-Host "  b) 重新打包项目"
-    Write-Host "  0) 退出"
-    Write-Host "================================"
-    return (Read-Host "请选择")
+    Write-Host "======== AI Resume CLI / AI 简历解析 ========" -ForegroundColor Green
+    Write-Host "  1) Full pipeline (pick PDF: parse+extract+score)"
+    Write-Host "  2) Mock parse sample PDF"
+    Write-Host "  3) Mock extract -> examples/result.json"
+    Write-Host "  4) Mock score   -> examples/score.json"
+    Write-Host "  5) Parse PDF (browse)"
+    Write-Host "  6) Extract PDF (browse)"
+    Write-Host "  7) Score PDF (browse)"
+    Write-Host "  8) List PDFs in examples/"
+    Write-Host "  9) Show --help"
+    Write-Host "  d) Open Desktop UI"
+    Write-Host "  b) Rebuild jar"
+    Write-Host "  0) Exit"
+    Write-Host "============================================"
+    return (Read-Host "Select")
 }
 
 function Get-PdfFiles {
@@ -127,7 +127,7 @@ function Show-PdfList {
     Write-Host ""
     Write-Host $Title -ForegroundColor Cyan
     if ($null -eq $Files -or $Files.Count -eq 0) {
-        Write-Host "  （未找到 PDF 文件）" -ForegroundColor Yellow
+        Write-Host "  (no PDF found)" -ForegroundColor Yellow
         return
     }
     for ($i = 0; $i -lt $Files.Count; $i++) {
@@ -141,46 +141,56 @@ function Resolve-PdfPath {
     $scanDir = ".\examples"
     $files = Get-PdfFiles -Dir $scanDir
 
-    Show-PdfList -Files $files -Title ("当前目录 PDF 列表：{0}" -f (Resolve-Path -LiteralPath $scanDir))
+    Show-PdfList -Files $files -Title ("PDF list: {0}" -f (Resolve-Path -LiteralPath $scanDir))
 
     Write-Host ""
-    Write-Host "  [D] 扫描其他文件夹" -ForegroundColor DarkGray
-    Write-Host "  [P] 手动输入/粘贴完整路径" -ForegroundColor DarkGray
-    $sel = Read-Host "请输入 PDF 编号（或 D / P）"
+    Write-Host "  [D] Scan another folder" -ForegroundColor DarkGray
+    Write-Host "  [P] Paste full path" -ForegroundColor DarkGray
+    $sel = Read-Host "Enter PDF number (or D / P)"
 
-    if ($sel -match "^[Dd]$") {
-        $customDir = Read-Host "请输入文件夹路径"
+    if ($sel -match '^[Dd]$') {
+        $customDir = Read-Host "Folder path"
         $customDir = $customDir.Trim().Trim('"')
         if (-not (Test-Path -LiteralPath $customDir)) {
-            throw "文件夹不存在: $customDir"
+            throw "Folder not found: $customDir"
         }
         $scanDir = $customDir
         $files = Get-PdfFiles -Dir $scanDir
-        Show-PdfList -Files $files -Title ("当前目录 PDF 列表：{0}" -f $scanDir)
+        Show-PdfList -Files $files -Title ("PDF list: {0}" -f $scanDir)
         if ($files.Count -eq 0) {
-            throw "该文件夹下没有 PDF"
+            throw "No PDF in folder"
         }
-        $sel = Read-Host "请输入 PDF 编号"
+        $sel = Read-Host "Enter PDF number"
     }
 
-    if ($sel -match "^[Pp]$") {
-        $p = Read-Host "请输入 PDF 完整路径"
+    if ($sel -match '^[Pp]$') {
+        $p = Read-Host "Full PDF path"
         $p = $p.Trim().Trim('"')
         if ([string]::IsNullOrWhiteSpace($p) -or -not (Test-Path -LiteralPath $p)) {
-            throw "文件不存在: $p"
+            throw "File not found: $p"
         }
         return $p
     }
 
-    if ($sel -match "^\d+$") {
+    if ($sel -match '^\d+$') {
         $idx = [int]$sel - 1
         if ($idx -lt 0 -or $idx -ge $files.Count) {
-            throw "编号无效"
+            throw "Invalid number"
         }
         return $files[$idx].FullName
     }
 
-    throw "无效选择: $sel"
+    throw "Invalid choice: $sel"
+}
+
+function Invoke-MockDemo {
+    Write-Host "`n===== Mock demo: parse + extract + score =====" -ForegroundColor Cyan
+    [void](Invoke-Cli -CliArgs @("parse", $SamplePdf, "--mock"))
+    Write-Host "`n----- extract -----" -ForegroundColor Cyan
+    [void](Invoke-Cli -CliArgs @("extract", $SamplePdf, "--mock", "--output", ".\examples\result.json"))
+    Write-Host "`n----- score -----" -ForegroundColor Cyan
+    [void](Invoke-Cli -CliArgs @("score", $SamplePdf, "--jd", $JdFile, "--mock", "--output", ".\examples\score.json"))
+    Write-Host "`nDone. Saved: examples\result.json , examples\score.json" -ForegroundColor Green
 }
 
 function Run-Action {
@@ -190,34 +200,34 @@ function Run-Action {
         "0" { return "exit" }
         "1" {
             $pdf = Resolve-PdfPath
-            Write-Host ("已选择: " + $pdf) -ForegroundColor Green
-            $useMock = Ask-YesNo "是否使用 Mock 离线模式？（选否将调用真实 AI）" $false
-            $jd = Read-Host "JD 文本路径（直接回车默认 .\examples\jd.txt）"
+            Write-Host ("Selected: " + $pdf) -ForegroundColor Green
+            $useMock = Ask-YesNo "Use Mock mode? (N = real AI)" $true
+            $jd = Read-Host "JD path (Enter = .\examples\jd.txt)"
             if ([string]::IsNullOrWhiteSpace($jd)) { $jd = $JdFile }
             $jd = $jd.Trim().Trim('"')
 
-            Write-Host "`n===== 1/3 解析 =====" -ForegroundColor Cyan
+            Write-Host "`n===== 1/3 parse =====" -ForegroundColor Cyan
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("parse", $pdf, "--mock"))
             } else {
                 [void](Invoke-Cli -CliArgs @("parse", $pdf))
             }
 
-            Write-Host "`n===== 2/3 抽取 =====" -ForegroundColor Cyan
+            Write-Host "`n===== 2/3 extract =====" -ForegroundColor Cyan
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("extract", $pdf, "--mock", "--output", ".\examples\result.json"))
             } else {
                 [void](Invoke-Cli -CliArgs @("extract", $pdf, "--output", ".\examples\result.json"))
             }
 
-            Write-Host "`n===== 3/3 打分 =====" -ForegroundColor Cyan
+            Write-Host "`n===== 3/3 score =====" -ForegroundColor Cyan
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("score", $pdf, "--jd", $jd, "--mock", "--output", ".\examples\score.json"))
             } else {
                 [void](Invoke-Cli -CliArgs @("score", $pdf, "--jd", $jd, "--output", ".\examples\score.json"))
             }
 
-            Write-Host "`n完成。结果：examples\result.json 、 examples\score.json" -ForegroundColor Green
+            Write-Host "`nDone: examples\result.json , examples\score.json" -ForegroundColor Green
             return "ok"
         }
         "2" {
@@ -226,18 +236,18 @@ function Run-Action {
         }
         "3" {
             [void](Invoke-Cli -CliArgs @("extract", $SamplePdf, "--mock", "--output", ".\examples\result.json"))
-            Write-Host "已保存: examples\result.json" -ForegroundColor Green
+            Write-Host "Saved: examples\result.json" -ForegroundColor Green
             return "ok"
         }
         "4" {
             [void](Invoke-Cli -CliArgs @("score", $SamplePdf, "--jd", $JdFile, "--mock", "--output", ".\examples\score.json"))
-            Write-Host "已保存: examples\score.json" -ForegroundColor Green
+            Write-Host "Saved: examples\score.json" -ForegroundColor Green
             return "ok"
         }
         "5" {
             $pdf = Resolve-PdfPath
-            Write-Host ("已选择: " + $pdf) -ForegroundColor Green
-            $useMock = Ask-YesNo "是否使用 Mock 离线模式？（选否将调用真实 AI）" $false
+            Write-Host ("Selected: " + $pdf) -ForegroundColor Green
+            $useMock = Ask-YesNo "Use Mock mode? (N = real AI)" $true
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("parse", $pdf, "--mock"))
             } else {
@@ -247,49 +257,55 @@ function Run-Action {
         }
         "6" {
             $pdf = Resolve-PdfPath
-            Write-Host ("已选择: " + $pdf) -ForegroundColor Green
-            $useMock = Ask-YesNo "是否使用 Mock 离线模式？（选否将调用真实 AI）" $false
+            Write-Host ("Selected: " + $pdf) -ForegroundColor Green
+            $useMock = Ask-YesNo "Use Mock mode? (N = real AI)" $true
             $out = ".\examples\result.json"
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("extract", $pdf, "--mock", "--output", $out))
             } else {
                 [void](Invoke-Cli -CliArgs @("extract", $pdf, "--output", $out))
             }
-            Write-Host "已保存: $out" -ForegroundColor Green
+            Write-Host "Saved: $out" -ForegroundColor Green
             return "ok"
         }
         "7" {
             $pdf = Resolve-PdfPath
-            Write-Host ("已选择: " + $pdf) -ForegroundColor Green
-            $jd = Read-Host "JD 文本路径（直接回车默认 .\examples\jd.txt）"
+            Write-Host ("Selected: " + $pdf) -ForegroundColor Green
+            $jd = Read-Host "JD path (Enter = .\examples\jd.txt)"
             if ([string]::IsNullOrWhiteSpace($jd)) { $jd = $JdFile }
             $jd = $jd.Trim().Trim('"')
-            $useMock = Ask-YesNo "是否使用 Mock 离线模式？（选否将调用真实 AI）" $false
+            $useMock = Ask-YesNo "Use Mock mode? (N = real AI)" $true
             $out = ".\examples\score.json"
             if ($useMock) {
                 [void](Invoke-Cli -CliArgs @("score", $pdf, "--jd", $jd, "--mock", "--output", $out))
             } else {
                 [void](Invoke-Cli -CliArgs @("score", $pdf, "--jd", $jd, "--output", $out))
             }
-            Write-Host "已保存: $out" -ForegroundColor Green
+            Write-Host "Saved: $out" -ForegroundColor Green
             return "ok"
         }
         "8" {
             $files = Get-PdfFiles -Dir ".\examples"
-            Show-PdfList -Files $files -Title "examples 目录下的 PDF："
+            Show-PdfList -Files $files -Title "PDFs in examples/:"
             return "ok"
         }
         "9" {
             [void](Invoke-Cli -CliArgs @("--help"))
             return "ok"
         }
+        { $_ -in @("d", "D") } {
+            Write-Host "Starting Desktop UI..." -ForegroundColor Cyan
+            Ensure-Jar
+            & java "-Dfile.encoding=UTF-8" "-Dloader.main=com.resume.cli.desktop.ResumeDesktopMain" -jar $Jar
+            return "ok"
+        }
         { $_ -in @("b", "B") } {
-            Write-Host "正在打包..." -ForegroundColor Cyan
+            Write-Host "Packaging..." -ForegroundColor Cyan
             & mvn -DskipTests package | Out-Host
             return "ok"
         }
         default {
-            Write-Host "无效选项，请重新选择" -ForegroundColor Yellow
+            Write-Host "Invalid option" -ForegroundColor Yellow
             return "ok"
         }
     }
@@ -308,12 +324,17 @@ if ($Action -ne "menu") {
         "extract" { exit (Invoke-Cli -CliArgs @("extract", $SamplePdf, "--mock", "--output", ".\examples\result.json")) }
         "score" { exit (Invoke-Cli -CliArgs @("score", $SamplePdf, "--jd", $JdFile, "--mock", "--output", ".\examples\score.json")) }
         "mock" {
-            [void](Run-Action "1")
+            Invoke-MockDemo
             exit $script:LastCliExitCode
+        }
+        "desktop" {
+            Ensure-Jar
+            & java "-Dfile.encoding=UTF-8" "-Dloader.main=com.resume.cli.desktop.ResumeDesktopMain" -jar $Jar
+            exit $LASTEXITCODE
         }
         { $_ -in @("--", "raw", "run") } {
             if (($null -eq $Rest) -or ($Rest.Count -eq 0)) {
-                Write-Host "用法: .\run.ps1 raw parse .\examples\sample.pdf --mock" -ForegroundColor Yellow
+                Write-Host "Usage: .\run.ps1 raw parse .\examples\sample.pdf --mock" -ForegroundColor Yellow
                 exit 2
             }
             exit (Invoke-Cli -CliArgs $Rest)
@@ -330,13 +351,13 @@ while ($true) {
         $choice = Show-Menu
         $result = Run-Action $choice
         if ($result -eq "exit") {
-            Write-Host "已退出。" -ForegroundColor Green
+            Write-Host "Bye." -ForegroundColor Green
             exit 0
         }
     } catch {
-        Write-Host ("[错误] " + $_.Exception.Message) -ForegroundColor Red
+        Write-Host ("[Error] " + $_.Exception.Message) -ForegroundColor Red
     }
     Write-Host ""
-    Write-Host "按回车返回菜单..." -ForegroundColor DarkGray
+    Write-Host "Press Enter to return to menu..." -ForegroundColor DarkGray
     [void](Read-Host)
 }
