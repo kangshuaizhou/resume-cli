@@ -70,9 +70,14 @@ public class ScoreCommand implements Callable<Integer> {
 
         String format = OutputSupport.resolveFormat(globalOption.getFormat(), globalOption.getOutput());
         String out = OutputSupport.renderScore(format, jsonSchemaUtil, htmlReportService, pdfPath, jdPath, resume, score);
+        // 终端看板优先展示，方便演示时一眼看到重点
+        OutputSupport.printTerminalScore(resume, score);
         if (globalOption.getOutput() != null && !globalOption.getOutput().isBlank()) {
             fileUtil.writeText(globalOption.getOutput(), out);
             System.out.println("Written / 已写入: " + globalOption.getOutput());
+        } else if (!"html".equals(format) && !"md".equals(format)) {
+            // JSON 默认仍输出，便于管道；看板已在上方
+            System.out.println(out);
         } else {
             System.out.println(out);
         }

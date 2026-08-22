@@ -136,24 +136,174 @@ public final class OutputSupport {
         return sb.toString();
     }
 
-    public static void printTerminalRank(RankResultDTO rank) {
+    /**
+     * 终端评分看板（彩色）：演示时一眼看到综合分、维度条、命中/缺口与评语。
+     */
+    public static void printTerminalScore(ResumeStructDTO resume, ScoreResultDTO score) {
+        if (score == null) {
+            return;
+        }
+        enableAnsiIfPossible();
+        String name = resume != null ? nullTo(resume.getName(), "候选人") : "候选人";
+        int overall = score.getOverallScore() == null ? 0 : score.getOverallScore();
+        int skill = score.getSkillScore() == null ? 0 : score.getSkillScore();
+        int exp = score.getExperienceScore() == null ? 0 : score.getExperienceScore();
+        int edu = score.getEducationScore() == null ? 0 : score.getEducationScore();
+
         System.out.println();
-        System.out.printf("批量排名 / Rankings（%d 人） vs %s%n", rank.getCandidateCount(), rank.getJdPath());
-        System.out.println("--------------------------------------------------------------------------");
+        line(CYAN, "+====================================================================+");
+        System.out.println(CYAN + "|  " + RESET + BOLD + padRight(truncate(name, 18), 18) + RESET
+                + CYAN + "                 综合分  " + RESET
+                + scoreColor(overall) + BOLD + String.format("%3d", overall) + RESET
+                + CYAN + " / 100          |" + RESET);
+        line(CYAN, "+====================================================================+");
+        printDim("技能", skill);
+        printDim("经验", exp);
+        printDim("学历", edu);
+        line(CYAN, "+--------------------------------------------------------------------+");
+        if (score.getConfidence() != null) {
+            String conf = String.format("%.0f%%", score.getConfidence() * 100);
+            String mode = score.getScoringMode() == null ? "-" : score.getScoringMode();
+            System.out.println(CYAN + "|  " + RESET + "置信度 " + GREEN + padRight(conf, 8) + RESET
+                    + "  模式 " + YELLOW + padRight(mode, 12) + RESET
+                    + CYAN + "                                 |" + RESET);
+            line(CYAN, "+--------------------------------------------------------------------+");
+        }
+        System.out.println(CYAN + "|  " + RESET + GREEN + BOLD + "[命中] " + RESET + GREEN
+                + padRight(joinLimit(score.getMatchedSkills(), 54), 58) + RESET + CYAN + " |" + RESET);
+        System.out.println(CYAN + "|  " + RESET + YELLOW + BOLD + "[待补] " + RESET + YELLOW
+                + padRight(joinLimit(score.getMissingSkills(), 54), 58) + RESET + CYAN + " |" + RESET);
+        line(CYAN, "+--------------------------------------------------------------------+");
+        if (score.getComment() != null && !score.getComment().isBlank()) {
+            System.out.println(CYAN + "|  " + RESET + MAGENTA + BOLD + "评语" + RESET
+                    + CYAN + "                                                              |" + RESET);
+            for (String w : wrap(score.getComment(), 64)) {
+                System.out.println(CYAN + "|  " + RESET + padRight(w, 66) + CYAN + " |" + RESET);
+            }
+        }
+        if (score.getInterviewQuestions() != null && !score.getInterviewQuestions().isEmpty()) {
+            line(CYAN, "+--------------------------------------------------------------------+");
+            System.out.println(CYAN + "|  " + RESET + MAGENTA + BOLD + "面试题（节选）" + RESET
+                    + CYAN + "                                                    |" + RESET);
+            int n = Math.min(3, score.getInterviewQuestions().size());
+            for (int i = 0; i < n; i++) {
+                String q = (i + 1) + ". " + score.getInterviewQuestions().get(i);
+                for (String w : wrap(q, 64)) {
+                    System.out.println(CYAN + "|  " + RESET + padRight(w, 66) + CYAN + " |" + RESET);
+                }
+            }
+        }
+        line(CYAN, "+====================================================================+");
+        System.out.println();
+    }
+
+    private static void printDim(String label, int score) {
+        System.out.println(CYAN + "|  " + RESET + label + "  "
+                + scoreColor(score) + String.format("%3d", score) + RESET
+                + "  " + colorBar(score, 40) + CYAN + "  |" + RESET);
+    }
+
+    private static void line(String color, String text) {
+        System.out.println(color + text + RESET);
+    }
+
+    private static String scoreColor(int score) {
+        if (score >= 80) {
+            return BRIGHT_GREEN;
+        }
+        if (score >= 60) {
+            return YELLOW;
+        }
+        return RED;
+    }
+
+    private static String colorBar(int score, int width) {
+        int filled = Math.max(0, Math.min(width, (int) Math.round(score / 100.0 * width)));
+        return scoreColor(score) + "[" + "#".repeat(filled) + DIM + "-".repeat(width - filled)
+                + scoreColor(score) + "]" + RESET;
+    }
+
+    // ANSI（Windows Terminal / 新版控制台可用）
+    private static final String RESET = "\u001B[0m";
+    private static final String BOLD = "\u001B[1m";
+    private static final String DIM = "\u001B[2m";
+    private static final String CYAN = "\u001B[36m";
+    private static final String GREEN = "\u001B[32m";
+    private static final String BRIGHT_GREEN = "\u001B[92m";
+    private static final String YELLOW = "\u001B[33m";
+    private static final String MAGENTA = "\u001B[35m";
+    private static final String RED = "\u001B[31m";
+    private static boolean ansiReady;
+
+    private static void enableAnsiIfPossible() {
+        if (ansiReady) {
+            return;
+        }
+        ansiReady = true;
+        try {
+            org.fusesource.jansi.AnsiConsole.systemInstall();
+        } catch (Throwable ignored) {
+            // 部分环境已支持原生 ANSI
+        }
+    }
+
+    public static void printTerminalRank(RankResultDTO rank) {
+        enableAnsiIfPossible();
+        System.out.println();
+        System.out.println(CYAN + BOLD + "批量排名 / Rankings（" + rank.getCandidateCount() + " 人）" + RESET
+                + " vs " + rank.getJdPath());
+        System.out.println(CYAN + "--------------------------------------------------------------------------" + RESET);
         System.out.printf("%-4s %-10s %6s %6s %6s %6s  %s%n", "#", "姓名", "总分", "技能", "经验", "学历", "文件");
-        System.out.println("--------------------------------------------------------------------------");
+        System.out.println(CYAN + "--------------------------------------------------------------------------" + RESET);
         for (var item : rank.getRankings()) {
             var s = item.getScore();
-            System.out.printf("%-4d %-10s %6d %6d %6d %6d  %s%n",
+            int o = s.getOverallScore() == null ? 0 : s.getOverallScore();
+            System.out.printf("%-4d %-10s %s%6d%s %6d %6d %6d  %s%n",
                     item.getRank(),
                     truncate(item.getName(), 10),
-                    s.getOverallScore(),
+                    scoreColor(o), o, RESET,
                     s.getSkillScore(),
                     s.getExperienceScore(),
                     s.getEducationScore(),
                     item.getPdfPath());
         }
-        System.out.println("--------------------------------------------------------------------------");
+        System.out.println(CYAN + "--------------------------------------------------------------------------" + RESET);
+    }
+
+    private static String bar(int score, int width) {
+        int filled = Math.max(0, Math.min(width, (int) Math.round(score / 100.0 * width)));
+        return "[" + "#".repeat(filled) + "-".repeat(width - filled) + "]";
+    }
+
+    private static String joinLimit(java.util.List<String> list, int maxLen) {
+        String s = join(list);
+        return truncate(s, maxLen);
+    }
+
+    private static String padRight(String s, int n) {
+        if (s == null) {
+            s = "";
+        }
+        if (s.length() >= n) {
+            return s.substring(0, n);
+        }
+        return s + " ".repeat(n - s.length());
+    }
+
+    private static java.util.List<String> wrap(String text, int width) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        if (text == null || text.isBlank()) {
+            return lines;
+        }
+        String t = text.trim();
+        while (t.length() > width) {
+            lines.add(t.substring(0, width));
+            t = t.substring(width);
+        }
+        if (!t.isEmpty()) {
+            lines.add(t);
+        }
+        return lines;
     }
 
     private static String join(java.util.List<String> list) {

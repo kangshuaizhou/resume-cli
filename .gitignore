@@ -14,6 +14,8 @@ data/metrics/*
 examples/result.json
 examples/score.json
 examples/anon.json
+examples/parse.txt
+examples/empty-jd.txt
 examples/desktop-*.html
 examples/*.html
 examples/*.md
@@ -33,3 +35,7 @@ Thumbs.db
 # ¸öÈËÒşË½¼òÀú£¬ÎğÌá½»
 examples/sz*.pdf
 examples/*¸öÈË*.pdf
+
+# personal resume (do not commit)
+examples/kang-resume.pdf
+examples/*ç®?å??*.pdf

@@ -36,6 +36,12 @@ public class ResumeCliApplication implements CommandLineRunner, ExitCodeGenerato
         System.setProperty("stdout.encoding", "UTF-8");
         System.setProperty("stderr.encoding", "UTF-8");
         try {
+            // 启用 Windows 控制台 ANSI 彩色（评分看板 / 演示效果）
+            org.fusesource.jansi.AnsiConsole.systemInstall();
+        } catch (Throwable ignored) {
+            // ignore
+        }
+        try {
             System.setOut(new java.io.PrintStream(System.out, true, java.nio.charset.StandardCharsets.UTF_8));
             System.setErr(new java.io.PrintStream(System.err, true, java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception ignored) {

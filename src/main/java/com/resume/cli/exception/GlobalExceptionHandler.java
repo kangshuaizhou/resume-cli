@@ -14,7 +14,7 @@ public class GlobalExceptionHandler {
 
     public int handle(Throwable t) {
         if (t instanceof ResumeCliException e) {
-            System.err.println("[错误] [" + e.getCode() + "] " + e.getMessage());
+            printError(e.getCode(), e.getMessage());
             log.debug("业务异常详情", e);
             return 1;
         }
@@ -23,12 +23,29 @@ public class GlobalExceptionHandler {
             root = root.getCause();
         }
         if (root instanceof ResumeCliException e) {
-            System.err.println("[错误] [" + e.getCode() + "] " + e.getMessage());
+            printError(e.getCode(), e.getMessage());
             log.debug("业务异常详情", e);
             return 1;
         }
-        System.err.println("[错误] [UNEXPECTED] " + (root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage()));
+        printError("UNEXPECTED", root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage());
         log.error("未预期异常", t);
         return 2;
+    }
+
+    /** 终端红色错误框，演示时一眼可见 */
+    private void printError(String code, String message) {
+        try {
+            org.fusesource.jansi.AnsiConsole.systemInstall();
+        } catch (Throwable ignored) {
+        }
+        String red = "\u001B[31m";
+        String bold = "\u001B[1m";
+        String reset = "\u001B[0m";
+        System.err.println();
+        System.err.println(red + bold + "+--------------------------------------------------------------------+" + reset);
+        System.err.println(red + bold + "|  [错误] [" + code + "]" + reset);
+        System.err.println(red + "|  " + message + reset);
+        System.err.println(red + bold + "+--------------------------------------------------------------------+" + reset);
+        System.err.println();
     }
 }
